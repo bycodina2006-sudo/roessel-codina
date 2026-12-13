@@ -1,7 +1,7 @@
 // Disco de vinilo que gira con el scroll: los productos van en el disco y el que queda bajo la aguja es el activo
 (() => {
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const eur = n => n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  const eur = n => n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' }) + ' €';
   const SHORT = { 'Alto / Ancho / Fondo': 'Medidas', 'Frecuencia de respuesta': 'Respuesta', 'Amplificacion máxima recomendada': 'Potencia máx.', 'Sensibilidad': 'Sensibilidad' };
   const tags = p => p.x && p.x.length ? p.x.map(([l, v]) => [SHORT[l] || l, v])
     : [...new Set((p.k.match(/VESA \d+x\d+|\d+[,.]?\d*\s?(?:W RMS|W|"|”|mm|cm|kg|m)\b|2\s?x\s?\d+[,.]?\d*\s?mm|Bluetooth|Dolby Atmos/gi) || []))].slice(0, 3).map(v => ['', v]);

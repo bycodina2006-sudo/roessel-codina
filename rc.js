@@ -20,7 +20,7 @@
   // Productos con ficha propia en esta web; el resto enlaza a la tienda
   const LOCAL = new Set(['133', '198', '202', '2002', '1574', '199', '178', '1841', '1881']);
   const href = url => { const id = (url.match(/\/(\d+)-/) || [])[1]; return LOCAL.has(id) ? 'producto.html?id=' + id : S + url; };
-  const eur = n => n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  const eur = n => n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' }) + ' €';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; };
 

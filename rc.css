@@ -283,8 +283,8 @@ h1,h2,h3{margin:0;letter-spacing:-.022em;line-height:1.06}
 .wh-ctas .pill{margin-right:6px;white-space:nowrap}
 .wh .rb{background:#151b1d}.wh .rb:hover{background:#232c2e}.wh .rb svg{stroke:#f1f4f4}
 @media (max-width:760px){
-  .wh{height:calc(100svh - 125px);min-height:600px}
-  .wh-panel{left:0;right:0;top:auto;bottom:0;translate:none;width:auto;padding:56px 16px 18px;background:linear-gradient(rgba(10,14,15,0),#0a0e0f 52px)}
+  .wh{height:calc(100svh - 125px);min-height:440px}
+  .wh-panel{left:0;right:0;top:auto;bottom:0;translate:none;width:auto;padding:40px 16px 16px;background:linear-gradient(rgba(10,14,15,0),#0a0e0f 38px)}
   .wh-h1{font-size:19px;margin:0 0 12px}
   .wh-lbl{margin-bottom:10px;font-size:14px}
   .wh-n{font-size:26px;margin:2px 0 6px}
@@ -341,8 +341,9 @@ h1,h2,h3{margin:0;letter-spacing:-.022em;line-height:1.06}
   body{font-size:16px;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   .top-in{gap:12px;padding:0 16px}
   .search{flex:1}
-  .search input,.search input:focus{width:100%}
-  .top .pill-sm{display:none}
+  .search{min-width:0}
+  .search input,.search input:focus{width:100%;font-size:16px}
+  .top .pill-sm{padding:0 13px}
   .hero{--side:16px;height:calc(100svh - 125px);min-height:560px}
   .hero-copy{top:20px;right:16px}
   .hero h1{font-size:30px}
@@ -396,3 +397,6 @@ h1,h2,h3{margin:0;letter-spacing:-.022em;line-height:1.06}
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
   .waves{display:none}
 }
+/* Pantallas bajas: que el botón del disco no quede nunca tapado */
+@media (max-width:760px) and (max-height:700px){.wh-h1{margin-bottom:6px}.wh-lbl{margin-bottom:4px}.wh-tags{margin-top:8px}.wh-pr{margin-top:8px}.wh-ctas{margin-top:10px}}
+@media (max-width:760px) and (max-height:600px){.wh-tags{display:none}.wh-h1{font-size:18px}}

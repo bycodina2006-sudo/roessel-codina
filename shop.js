@@ -10,7 +10,7 @@
   const G = !reduce && window.gsap, ST = G && window.ScrollTrigger;
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const eur = n => n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  const eur = n => n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' }) + ' €';
   const off = p => p.o && p.o > p.pr ? Math.round((1 - p.pr / p.o) * 100) : 0;
   const famOf = id => R.fam.find(f => f.sub.some(s => s.ids.includes(id)));
   const subOf = id => { for (const f of R.fam) for (const s of f.sub) if (s.ids.includes(id)) return s; };
@@ -85,22 +85,30 @@
     const items = () => {
       const f = FAMS.find(x => x.id === st.f);
       let ids = st.s === 'all' ? famIds(f) : (f.sub.find(s => s.id === st.s) || { ids: [] }).ids;
+      if (find) ids = ids.filter(hit);
       if (st.br.size) ids = ids.filter(id => st.br.has(R.p[id].b));
       const by = { asc: (a, b) => R.p[a].pr - R.p[b].pr, desc: (a, b) => R.p[b].pr - R.p[a].pr, off: (a, b) => off(R.p[b]) - off(R.p[a]) }[st.sort];
       return by ? [...ids].sort(by) : ids;
     };
+    // Busqueda: todas las palabras, sin acentos ni guiones ("f7" encuentra "F-7")
+    const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const flat = s => norm(s).replace(/[^a-z0-9]/g, '');
+    let find = page === 'cat' ? (q.get('q') || '').trim() : '';
+    const hit = id => { const p = R.p[id], t = [p.n, p.k, p.b, (famOf(id) || {}).n, (subOf(id) || {}).n].join(' '), a = norm(t), b = flat(t); return norm(find).split(/\s+/).every(w => { const s = w.startsWith('altavo') ? 'altavo' : w.length > 4 ? w.replace(/e?s$/, '') : w; return a.includes(s) || (flat(s) && b.includes(flat(s))); }); };
+    if (find) { st.f = 'todo'; $('#q').value = find; }
     const sync = () => {
       if (page !== 'cat') return;
       const u = new URLSearchParams({ f: st.f });
       if (st.s !== 'all') u.set('s', st.s);
       if (st.sort !== 'rel') u.set('o', st.sort);
+      if (find) u.set('q', find);
       history.replaceState(null, '', 'catalogo.html?' + u);
     };
     const drawGrid = (animate = true) => {
       const ids = items();
-      grid.innerHTML = ids.length ? ids.map((id, i) => i === 0 && st.s === 'all' && st.sort === 'rel' && !st.br.size && ids.length > 6 ? card(id).replace('class="pc"', 'class="pc big"') : card(id)).join('') : `<li class="empty">No hay productos con estos filtros. <button type="button" class="linkish">Quitar filtros</button></li>`;
-      const clr = grid.querySelector('.linkish');
-      if (clr) clr.addEventListener('click', () => { st.br.clear(); st.s = 'all'; drawFilters(); drawGrid(); });
+      grid.innerHTML = ids.length ? ids.map((id, i) => i === 0 && st.s === 'all' && st.sort === 'rel' && !st.br.size && !find && ids.length > 6 ? card(id).replace('class="pc"', 'class="pc big"') : card(id)).join('') : `<li class="empty">${find ? `No encontramos «${esc(find)}» aquí. <a class="linkish" href="${S}buscar?controller=search&search_query=${encodeURIComponent(find)}">Buscar en toda la tienda</a> o <button type="button" class="linkish">ver el catálogo</button>` : 'No hay productos con estos filtros. <button type="button" class="linkish">Quitar filtros</button>'}</li>`;
+      const clr = grid.querySelector('button.linkish');
+      if (clr) clr.addEventListener('click', () => { st.br.clear(); st.s = 'all'; find = ''; if (page === 'cat') { $('#q').value = ''; drawHero(); } drawFilters(); drawGrid(); });
       if ($('.ch-n')) $('.ch-n').textContent = ids.length === 1 ? '1 producto' : ids.length + ' productos';
       if (animate) reveal();
       sync();
@@ -132,8 +140,9 @@
       if (page !== 'cat') return;
       const f = FAMS.find(x => x.id === st.f);
       document.title = f.n + ' | Roessel & Codina';
-      $('.ch-t').textContent = f.n;
-      $('.ch-d').textContent = f.d;
+      document.body.classList.toggle('searching', !!find);
+      $('.ch-t').textContent = find ? `«${find}»` : f.n;
+      $('.ch-d').textContent = find ? 'Resultados de tu búsqueda.' : f.d;
       $('.crumbs').lastElementChild.textContent = f.n;
       word.innerHTML = '<span>' + [...f.n.split(' ')[0].toUpperCase()].map(c => `<i>${esc(c)}</i>`).join('') + '</span>';
       fit(word);
@@ -144,6 +153,7 @@
       markNav(f.id);
       // Disco con los destacados de la familia (primero los que están en oferta)
       if (wh) wh.kill();
+      if (find) { $('.wheel').hidden = true; wh = null; if (ST) ST.refresh(); return; }
       const top = famIds(f).sort((a, b) => R.p[b].pr - R.p[a].pr).slice(0, 8);
       wh = window.RCWheel ? window.RCWheel($('.wheel'), top, f.n + ' destacados') : null;
       if (ST) ST.refresh();
@@ -154,7 +164,7 @@
     $('.fams').addEventListener('click', e => {
       const a = e.target.closest('a'); if (!a || e.metaKey || e.ctrlKey) return;
       e.preventDefault();
-      st.f = a.dataset.f; st.s = 'all'; st.br.clear();
+      st.f = a.dataset.f; st.s = 'all'; st.br.clear(); if (find) { find = ''; $('#q').value = ''; }
       drawHero(); drawFilters(); drawGrid();
       a.scrollIntoView({ inline: 'center', block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
       if (G && page === 'cat') { G.from('.ch-word i', { yPercent: 100, stagger: 0.035, duration: 0.9, ease: 'expo.out' }); G.from(['.ch-t', '.ch-d', '.ch-n'], { y: 20, autoAlpha: 0, duration: 0.6, stagger: 0.05, ease: 'power3.out' }); G.from('.ch-img', { scale: 1.1, autoAlpha: 0, duration: 1.2, ease: 'expo.out' }); }
