@@ -191,7 +191,7 @@
   const p = Object.keys(R.p).includes(id) ? R.p[id] : null; // només identificadors reals, no "__proto__"
   if (!p) {
     $('.pd').innerHTML = `<div class="pd-404"><h1>No encontramos este producto.</h1><p>Puede que ya no esté en el catálogo.</p><a class="pill" href="catalogo.html">Ver el catálogo</a></div>`;
-    document.querySelectorAll('.pd-key,.pd-more,.pd-rel,.buybar').forEach(n => n.remove());
+    document.querySelectorAll('.pd-name,.pd-key,.pd-more,.pd-rel,.buybar').forEach(n => n.remove());
     return;
   }
   const f = famOf(id), sub = subOf(id);
