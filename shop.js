@@ -18,7 +18,7 @@
   // Disponibilidad dicha con palabras, no solo con color
   const stock = p => {
     const a = (p.a || '').toLowerCase();
-    if (!a || /stock|inmediat/.test(a)) return ['ok', 'En stock. Envío en 24-48 h'];
+    if (!a || /stock|inmediat/.test(a)) return ['ok', 'En stock. Envío en 24-48' + String.fromCharCode(160) + 'h'];
     if (/agotad/.test(a)) return ['no', 'Agotado'];
     return ['wait', a[0].toUpperCase() + a.slice(1)];
   };
@@ -103,15 +103,21 @@
       if (animate) reveal();
       sync();
     };
-    let bt = [], wh = null;
+    let io = null, wh = null;
     // Les targetes apareixen en onada quan entren a la pantalla
     function reveal() {
       const cs = grid.querySelectorAll('.pc');
-      if (!G || !ST) return;
-      bt.forEach(s => s.kill()); bt = [];
-      G.set(cs, { y: 50, rotationX: -8, transformPerspective: 900, autoAlpha: 0 });
-      bt = ST.batch(cs, { start: 'top 94%', once: true, onEnter: b => G.to(b, { y: 0, rotationX: 0, autoAlpha: 1, stagger: 0.07, duration: 0.9, ease: 'power3.out', clearProps: 'transform' }) });
-      ST.refresh();
+      if (!G) return;
+      // Las tarjetas están visibles por defecto; solo se animan cuando el navegador ve que entran (nunca quedan pantallas vacías)
+      if (io) io.disconnect();
+      io = new IntersectionObserver(es => {
+        const vis = es.filter(e => e.isIntersecting).map(e => e.target);
+        if (!vis.length) return;
+        vis.forEach(t => io.unobserve(t));
+        G.fromTo(vis, { y: 40, rotationX: -8, transformPerspective: 900, autoAlpha: 0 }, { y: 0, rotationX: 0, autoAlpha: 1, stagger: 0.06, duration: 0.7, ease: 'power3.out', clearProps: 'transform,opacity,visibility' });
+      }, { rootMargin: '0px 0px 10% 0px' });
+      cs.forEach(c => io.observe(c));
+      if (ST) ST.refresh();
     }
     const drawFilters = () => {
       const f = FAMS.find(x => x.id === st.f);
@@ -153,6 +159,7 @@
     });
     if (page === 'home') { drawFilters(); drawGrid(); return; }
     addEventListener('resize', () => fit(word));
+    addEventListener('load', () => fit(word));
     drawHero(); drawFilters(); drawGrid(false);
     document.fonts && document.fonts.ready.then(() => fit(word));
 

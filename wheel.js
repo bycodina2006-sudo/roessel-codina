@@ -58,10 +58,12 @@
     };
     // Solo se escribe en el DOM lo que cambia (más fluido en el móvil)
     const last = items.map(() => ({}));
+    // El disco nunca para: gira despacio aunque no se toque nada (en el reloj de GSAP, parado fuera de pantalla)
+    let idle = 0, seen = true;
     const draw = p => {
       pos = p;
       const { cx, cy, R: r } = geo;
-      rot.style.transform = `rotate(${(-p * step).toFixed(2)}deg)`;
+      rot.style.transform = `rotate(${(idle - p * step).toFixed(2)}deg)`;
       items.forEach((it, i) => {
         let a = ((i - p) * step) % 360; if (a > 180) a -= 360; if (a < -180) a += 360;
         const t = Math.min(Math.abs(a) / step, 1), rad = a * Math.PI / 180, L = last[i];
@@ -88,7 +90,7 @@
         sec.querySelector('.wh-tags').innerHTML = tg.map(([l, v]) => `<li>${l ? `<small>${esc(l)}</small>` : ''}${esc(v)}</li>`).join('');
         sec.querySelector('.wh-pr').innerHTML = `<b>${eur(p.pr)}</b>${p.o > p.pr ? `<s>${eur(p.o)}</s><span class="off">Oferta -${Math.round((1 - p.pr / p.o) * 100)} %</span>` : ''}`;
         sec.querySelector('.wh-go').href = 'producto.html?id=' + id;
-        sec.querySelector('.wh-go').setAttribute('aria-label', 'Ver ' + p.n);
+        sec.querySelector('.wh-go').setAttribute('aria-label', 'Ver producto: ' + p.n);
         speed.innerHTML = tg[0] ? `${tg[0][0] ? `<small>${esc(tg[0][0])}</small>` : ''}${esc(tg[0][1])}` : `<small>Precio</small>${eur(p.pr)}`;
       };
       // Cambio rápido de texto: el disco no para, solo cambian las palabras
@@ -107,7 +109,11 @@
     sec.querySelector('.wh-next').addEventListener('click', () => go(1));
     layout();
     addEventListener('resize', layout);
+    const spin = (t, dt) => { if (!seen) return; idle += dt * 0.006; rot.style.transform = `rotate(${(idle - pos * step).toFixed(2)}deg)`; };
+    const vo = new IntersectionObserver(([e]) => { seen = e.isIntersecting; });
+    vo.observe(sec);
+    if (anim) G.ticker.add(spin);
     if (anim) st = ST.create({ trigger: sec, start: 'top 61px', end: () => '+=' + (n - 1) * Math.max(innerHeight * 0.45, 320), pin: wh, pinSpacing: true, scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true, onUpdate: s => draw(s.progress * (n - 1)) });
-    return { kill() { removeEventListener('resize', layout); if (st) st.kill(true); } };
+    return { kill() { removeEventListener('resize', layout); vo.disconnect(); if (anim) G.ticker.remove(spin); if (st) st.kill(true); } };
   };
 })();

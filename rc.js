@@ -64,7 +64,7 @@
         <rect class="ring" x="${-r.w / 2 - 5}" y="${-r.h / 2 - 5}" width="${r.w + 10}" height="${r.h + 10}" rx="7"/>
         <rect class="body" x="${-r.w / 2}" y="${-r.h / 2}" width="${r.w}" height="${r.h}" rx="3"/>
         ${key === 'sub' ? '<circle r="8" fill="url(#cone)"/>' : `<circle cy="${r.h / 2 - 1}" r="${Math.min(r.w, r.h) / 4}" fill="#5b5b5f"/>`}
-        <text class="tag" y="-${r.h / 2 + 8}" transform="rotate(${(-ang).toFixed(1)} 0 -${r.h / 2 + 8})"></text>
+        <text class="tag" aria-hidden="true" y="-${r.h / 2 + 8}" transform="rotate(${(-ang).toFixed(1)} 0 -${r.h / 2 + 8})"></text>
       </g>`;
       layer.appendChild(g);
     });

@@ -165,6 +165,19 @@ html.lenis,html.lenis body{height:auto}
 .bb-n{flex:1;min-width:0;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bb-p{font-size:17px;font-variant-numeric:tabular-nums}
 
+/* Polit (jutge) */
+.off{color:#1f6a70}
+.crumbs,.crumbs a{color:#565f62}
+.crumbs a{padding:4px 0;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:color .2s,background-size .35s var(--ease)}
+.crumbs a:hover{color:var(--teal);background-size:100% 1px}
+.ch-n{color:#1f6a70}
+.subs button[aria-pressed=true]:hover{background:#1f6a70;transform:translateY(-1px)}
+.subs button:hover,.brs button:hover{transform:translateY(-1px)}
+.fams a{transition:background-color .2s,color .2s,transform .3s var(--ease)}
+.fams a:hover{transform:translateY(-1px)}
+.fams a[aria-current]:hover{background:var(--teal)}
+.ch-img img:not([src]),.ps-img img:not([src]),.pd-img:not([src]){visibility:hidden}
+.pc.big .pc-img{aspect-ratio:auto;flex:1 1 auto;min-height:280px}
 @media (max-width:980px){
   .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .pd{grid-template-columns:1fr;gap:20px}

@@ -296,6 +296,27 @@ h1,h2,h3{margin:0;letter-spacing:-.022em;line-height:1.06}
   .wh-speed{display:none}
   .wh-x{width:24px;height:24px}
 }
+/* Polit (jutge): estats de hover reals, jerarquia, contrast i zones tàctils */
+.pill{transition:transform .35s var(--ease),background-color .25s,box-shadow .35s var(--ease),color .25s}
+.pill:hover{background:#1f6a70;transform:translateY(-2px);box-shadow:0 12px 26px -12px rgba(31,106,112,.75)}
+.pill:active{transform:translateY(0) scale(.97)}
+.pill-ghost:hover{background:var(--teal);color:#fff;box-shadow:0 12px 26px -12px rgba(31,106,112,.75)}
+.rb svg{transition:translate .3s var(--ease),stroke .2s}
+.rb:hover{background:var(--teal)}
+.rb:hover svg{stroke:#fff}
+.wh .rb:hover{background:var(--teal)}
+.wh-next:hover svg,.rb[data-dir="1"]:hover svg{translate:2px 0}
+.wh-prev:hover svg,.rb[data-dir="-1"]:hover svg{translate:-2px 0}
+.search input:hover{box-shadow:inset 0 0 0 1.5px var(--line)}
+.search button svg{transition:transform .3s var(--ease),stroke .2s}
+.search button:hover svg{transform:scale(1.15) rotate(-8deg);stroke:var(--teal)}
+.nav a{padding:10px 0;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 6px)/0 1.5px no-repeat;transition:color .2s,background-size .35s var(--ease)}
+.nav a:hover,.nav a[aria-current]{background-size:100% 1.5px}
+.foot a{display:inline-block;padding:4px 0}
+.wheel{min-height:calc(100svh - 61px)}
+.wh-h1{font-size:clamp(30px,3vw,46px)}
+.wh-n{font-size:clamp(22px,2.2vw,32px)}
+@media (max-width:760px){.wheel{min-height:calc(100svh - 125px)}.wh-h1{font-size:22px}.wh-n{font-size:21px}}
 @media (max-width:980px){
   .nav{display:none}
   .hero{max-height:860px}
