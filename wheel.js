@@ -31,7 +31,7 @@
       <ul class="wh-items">${ids.map((id, i) => `<li class="wh-it"><a href="producto.html?id=${id}" tabindex="-1" aria-hidden="true"><img src="img/p/${R.p[id].i[0]}.jpg" alt="" width="458" height="458" loading="lazy"></a></li>`).join('')}</ul>
       <svg class="wh-arm" viewBox="0 0 220 300" aria-hidden="true"><circle cx="170" cy="40" r="30" fill="#1d2426" stroke="#3b4548" stroke-width="2"/><circle cx="170" cy="40" r="10" fill="#97a2a4"/><path d="M170 40 L150 210 L70 262" fill="none" stroke="#c3cccd" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="40" y="250" width="46" height="22" rx="5" transform="rotate(-30 63 261)" fill="#2b7f85"/></svg>
       <p class="wh-speed" aria-hidden="true"></p>
-      <div class="wh-panel">${intro ? `<h1 class="wh-h1">${intro}</h1>` : ''}
+      <div class="wh-panel">${intro ? `<p class="wh-h1">${intro}</p>` : ''}
         <p class="wh-lbl">${esc(label)} <span class="wh-cnt"></span></p>
         <div class="wh-txt" aria-live="polite"><p class="wh-br"><span></span><b class="wh-code"></b></p><h3 class="wh-n"></h3><p class="wh-k"></p><ul class="wh-tags"></ul><p class="wh-pr"></p></div>
         <div class="wh-ctas"><a class="pill wh-go" href="#">Ver producto</a>
