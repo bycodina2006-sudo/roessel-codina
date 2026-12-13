@@ -187,23 +187,29 @@
     layers.forEach(l => { const k = 1.5 - +l.dataset.l; l.style.transform = `translateZ(${(k * d).toFixed(1)}px) translateX(${(-k * d * 0.18).toFixed(1)}px)`; });
     spin.style.transform = `rotateX(6deg) rotateY(${(-22 - p * 26 + yaw).toFixed(1)}deg)`;
   }
+  // Pieza enfocada (-1 = ninguna): solo cambia cuando se toca una pieza
+  let part = -1;
   function setPart(i) {
-    parts.forEach(li => li.classList.toggle('on', +li.dataset.l === i));
-    layers.forEach(l => l.classList.toggle('dim', +l.dataset.l < i));
+    part = i;
+    parts.forEach(li => { const on = +li.dataset.l === i; li.classList.toggle('on', on); li.querySelector('button').setAttribute('aria-expanded', on); });
+    layers.forEach(l => { const k = +l.dataset.l; l.classList.toggle('dim', i >= 0 && k < i); l.classList.toggle('back', i >= 0 && k > i); l.classList.toggle('focus', k === i); });
   }
+  parts.forEach(li => li.querySelector('button').addEventListener('click', () => { const i = +li.dataset.l; setPart(part === i ? -1 : i); if (part >= 0 && curP < 0.6) explodeTo(0.85);
+    // En el móvil, que el altavoz quede a la vista al tocar una pieza
+    if (part >= 0 && !desk.matches) { const y = spin.parentNode.getBoundingClientRect().top + scrollY - 70; window.__lenis ? window.__lenis.scrollTo(y, { duration: 0.8 }) : scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' }); } }));
+  let explodeTo = p => explode(p);
   // Arrastrar para girarlo
   let drag = null;
   spin.parentNode.addEventListener('pointerdown', e => { drag = { x: e.clientX, y0: yaw }; spin.parentNode.setPointerCapture(e.pointerId); });
   spin.parentNode.addEventListener('pointermove', e => { if (!drag) return; yaw = Math.max(-40, Math.min(40, drag.y0 + (e.clientX - drag.x) * 0.3)); explode(curP); });
   ['pointerup', 'pointercancel'].forEach(t => spin.parentNode.addEventListener(t, () => { drag = null; }));
-  setPart(0); explode(0.35);
+  setPart(-1); explode(0.35);
 
   const G = window.gsap, ST = window.ScrollTrigger;
   if (!G || !ST || reduce) {
     // Sin animaciones: todo visible y las piezas se eligen tocando
     words.forEach(w => w.classList.add('lit'));
     wheel();
-    parts.forEach(li => li.querySelector('button').addEventListener('click', () => { setPart(+li.dataset.l); explode(0.25 + +li.dataset.l * 0.25); }));
     return;
   }
   G.registerPlugin(ST);
@@ -233,22 +239,10 @@
     G.to(o, { v: n, duration: 1.4, ease: 'power3.out', onUpdate: () => { b.textContent = Math.round(o.v); }, scrollTrigger: { trigger: b, start: 'top 90%', once: true } });
   });
 
-  // Altavoz: se desmonta con el scroll (fijado en escritorio)
-  const PARTS = parts.length;
-  const xst = ST.create({
-    trigger: '.dentro-in',
-    start: desk.matches ? 'top top' : 'top 52px',
-    end: '+=200%',
-    pin: true, anticipatePin: 1, scrub: 1,
-    onUpdate: s => {
-      explode(0.15 + s.progress * 0.85);
-      setPart(Math.min(PARTS - 1, Math.floor(s.progress * PARTS)));
-    }
-  });
-  parts.forEach(li => li.querySelector('button').addEventListener('click', () => {
-    const i = +li.dataset.l;
-    goY(xst.start + (xst.end - xst.start) * (i + 0.5) / PARTS);
-  }));
+  // Altavoz: se despliega en 3D mientras la sección entra (sin fijar la pantalla)
+  const xs = { p: 0.1 };
+  ST.create({ trigger: '.dentro-in', start: 'top 85%', end: 'center 45%', scrub: 0.8, onUpdate: s => G.to(xs, { p: 0.1 + s.progress * 0.8, duration: 0.3, overwrite: true, onUpdate: () => explode(xs.p) }) });
+  explodeTo = p => G.to(xs, { p, duration: 0.8, ease: 'power3.out', overwrite: true, onUpdate: () => explode(xs.p) });
 
   // Frase: se ilumina palabra a palabra
   ST.create({ trigger: '.say', start: 'top 75%', end: 'bottom 40%', scrub: true,

@@ -56,18 +56,22 @@
       Object.assign(speed.style, { left: ax + aw * 0.3 + 'px', top: cy + 8 + 'px' });
       draw(pos);
     };
+    // Solo se escribe en el DOM lo que cambia (más fluido en el móvil)
+    const last = items.map(() => ({}));
     const draw = p => {
       pos = p;
       const { cx, cy, R: r } = geo;
-      rot.style.transform = `rotate(${-p * step}deg)`;
+      rot.style.transform = `rotate(${(-p * step).toFixed(2)}deg)`;
       items.forEach((it, i) => {
         let a = ((i - p) * step) % 360; if (a > 180) a -= 360; if (a < -180) a += 360;
-        const t = Math.min(Math.abs(a) / step, 1), rad = a * Math.PI / 180;
-        const s = 1.55 - t * 0.7;
-        it.style.transform = `translate(${cx + r * Math.cos(rad) - geo.card / 2}px,${cy + r * Math.sin(rad) - geo.card / 2}px) scale(${s.toFixed(3)})`;
-        it.style.opacity = Math.max(0, 1 - Math.max(0, Math.abs(a) - step) / 110).toFixed(3);
-        it.style.zIndex = 10 - Math.round(t * 5);
-        it.classList.toggle('on', t < 0.5);
+        const t = Math.min(Math.abs(a) / step, 1), rad = a * Math.PI / 180, L = last[i];
+        const op = Math.max(0, 1 - Math.max(0, Math.abs(a) - step) / 110);
+        if (op === 0 && L.op === 0) return;
+        it.style.transform = `translate3d(${(cx + r * Math.cos(rad) - geo.card / 2).toFixed(1)}px,${(cy + r * Math.sin(rad) - geo.card / 2).toFixed(1)}px,0) scale(${(1.55 - t * 0.7).toFixed(3)})`;
+        if (op !== L.op) { it.style.opacity = op.toFixed(3); L.op = op; }
+        const z = 10 - Math.round(t * 5), on = t < 0.5;
+        if (z !== L.z) { it.style.zIndex = z; L.z = z; }
+        if (on !== L.on) { it.classList.toggle('on', on); L.on = on; }
       });
       const i = ((Math.round(p) % n) + n) % n;
       if (i !== act) setActive(i);
