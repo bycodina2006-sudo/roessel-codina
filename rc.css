@@ -297,6 +297,9 @@ h1,h2,h3{margin:0;letter-spacing:-.022em;line-height:1.06}
   .wh-x{width:24px;height:24px}
 }
 .seg button:hover{color:var(--ink);background:rgba(255,255,255,.55)}
+.logo-sm{color:#1f6a70}
+.map-load{color:#1f6a70}
+.top{background:rgba(255,255,255,.92)}
 /* Polit (jutge): estats de hover reals, jerarquia, contrast i zones tàctils */
 .pill{transition:transform .35s var(--ease),background-color .25s,box-shadow .35s var(--ease),color .25s}
 .pill:hover{background:#1f6a70;transform:translateY(-2px);box-shadow:0 12px 26px -12px rgba(31,106,112,.75)}

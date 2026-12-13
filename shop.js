@@ -18,17 +18,19 @@
   // Disponibilidad dicha con palabras, no solo con color
   const stock = p => {
     const a = (p.a || '').toLowerCase();
-    if (!a || /stock|inmediat/.test(a)) return ['ok', 'En stock. Envío en 24-48' + String.fromCharCode(160) + 'h'];
+    if (!a || /stock|inmediat/.test(a)) return ['ok', 'En stock. Envío en 24' + String.fromCharCode(8209) + '48' + String.fromCharCode(160) + 'h'];
     if (/agotad/.test(a)) return ['no', 'Agotado'];
     return ['wait', a[0].toUpperCase() + a.slice(1)];
   };
+  // Guion que no se parte: M-65, C-5 XL...
+  const nb = s => s.replace(/(\w)-(\w)/g, '$1' + String.fromCharCode(8209) + '$2');
   const price = p => `<b>${eur(p.pr)}</b>${off(p) ? `<s>${eur(p.o)}</s><span class="off">Oferta -${off(p)} %</span>` : ''}`;
   const card = id => {
     const p = R.p[id];
     const [st, stT] = stock(p);
     return `<li class="pc"><a href="producto.html?id=${id}">
       <div class="pc-img"><img src="img/p/${p.i[0]}.jpg" alt="${esc(p.n)}" width="458" height="458" loading="lazy">${p.i[1] && fine ? `<img class="alt" src="img/p/${p.i[1]}.jpg" alt="" width="458" height="458" loading="lazy">` : ''}</div>
-      <span class="pc-br">${esc(p.b)}</span><h3>${esc(p.n)}</h3><p class="pc-k">${esc(p.k)}</p>
+      <span class="pc-br">${esc(p.b)}</span><h3>${esc(nb(p.n))}</h3><p class="pc-k">${esc(p.k)}</p>
       <p class="pc-pr">${price(p)}</p><p class="st st-${st}">${esc(stT)}</p></a></li>`;
   };
 
