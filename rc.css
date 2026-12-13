@@ -165,7 +165,7 @@ h1,h2,h3{margin:0;letter-spacing:-.022em;line-height:1.06}
 .brands{text-align:center;padding:96px 0 0}
 .brands-lead{color:var(--ink2);font-size:15px;margin:0 0 22px}
 .marq{display:flex;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
-.marq-t{list-style:none;margin:0;padding:0;display:flex;flex:none;gap:64px;padding-right:64px;animation:marq 32s linear infinite;font-size:clamp(28px,4vw,52px);font-weight:700;letter-spacing:-.03em;color:#c3cccd}
+.marq-t{list-style:none;margin:0;padding:0;display:flex;flex:none;gap:64px;padding-right:64px;animation:marq 32s linear infinite;font-size:clamp(28px,4vw,52px);font-weight:700;letter-spacing:-.03em;color:#7a8588}
 .marq:hover .marq-t{animation-play-state:paused}
 .marq-t li{transition:color .3s}.marq-t li:hover{color:var(--ink)}
 @keyframes marq{to{transform:translateX(-100%)}}
@@ -296,6 +296,7 @@ h1,h2,h3{margin:0;letter-spacing:-.022em;line-height:1.06}
   .wh-speed{display:none}
   .wh-x{width:24px;height:24px}
 }
+.seg button:hover{color:var(--ink);background:rgba(255,255,255,.55)}
 /* Polit (jutge): estats de hover reals, jerarquia, contrast i zones tàctils */
 .pill{transition:transform .35s var(--ease),background-color .25s,box-shadow .35s var(--ease),color .25s}
 .pill:hover{background:#1f6a70;transform:translateY(-2px);box-shadow:0 12px 26px -12px rgba(31,106,112,.75)}
